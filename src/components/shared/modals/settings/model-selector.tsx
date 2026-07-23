@@ -16,6 +16,10 @@ import { PRODUCT_URL } from "#/utils/constants";
 import { useSearchProviders } from "#/hooks/query/use-search-providers";
 import { useProviderModels } from "#/hooks/query/use-provider-models";
 
+// Modelli promossi in cima al selettore, indipendentemente da come li classifica
+// il backend. Nomi senza prefisso di provider, come li restituisce l'elenco.
+const PROMOTED_MODELS = new Set(["gemini-3.5-flash", "gemini-3.5-flash-lite"]);
+
 interface ModelSelectorProps {
   isDisabled?: boolean;
   currentModel?: string;
@@ -58,12 +62,17 @@ export function ModelSelector({
     [providers],
   );
 
+  // Modelli che vogliamo in cima anche se il backend non li marca come
+  // verificati: l'elenco verificato dell'agent-server e' curato a monte e resta
+  // indietro rispetto alle uscite recenti.
+  const isPromoted = (name: string) => PROMOTED_MODELS.has(name);
+
   const verifiedModels = React.useMemo(
-    () => providerModels.filter((m) => m.verified),
+    () => providerModels.filter((m) => m.verified || isPromoted(m.name)),
     [providerModels],
   );
   const unverifiedModels = React.useMemo(
-    () => providerModels.filter((m) => !m.verified),
+    () => providerModels.filter((m) => !m.verified && !isPromoted(m.name)),
     [providerModels],
   );
 
