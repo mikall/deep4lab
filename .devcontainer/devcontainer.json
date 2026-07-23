@@ -1,0 +1,42 @@
+{
+  "name": "DEEP4IT Agent Canvas",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22-bookworm",
+
+  "features": {
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12"
+    }
+  },
+
+  // Costruzione dell'ambiente: una sola volta, alla creazione del codespace.
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  // Avvio dello stack: a ogni apertura del codespace.
+  "postAttachCommand": "bash .devcontainer/start.sh",
+
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "DEEP4IT",
+      "onAutoForward": "openPreview"
+    }
+  },
+
+  "remoteEnv": {
+    // Il browser dell'agente dentro il container.
+    "CHROME_BIN": "/usr/bin/chromium",
+    "PUPPETEER_EXECUTABLE_PATH": "/usr/bin/chromium",
+    // La chiave del modello arriva dai Codespaces secrets dell'utente.
+    "GEMINI_API_KEY": "${localEnv:GEMINI_API_KEY}"
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+    }
+  },
+
+  // 4 core: la build del frontend e' piu' rapida e resta nella quota gratuita.
+  "hostRequirements": {
+    "cpus": 4
+  }
+}

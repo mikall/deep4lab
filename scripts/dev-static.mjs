@@ -454,6 +454,17 @@ function startIngress(config) {
       `/redoc=http://localhost:${config.agentServerPort}`,
       "--route",
       `/openapi.json=http://localhost:${config.agentServerPort}`,
+      // Vista browser incorporata: instrada il DevTools di Chrome (HTTP + WS)
+      // attraverso l'ingress, cosi' il frontend lo raggiunge dalla propria
+      // origine. Attivo solo se OH_CDP_PORT e' impostata.
+      ...(process.env.OH_CDP_PORT
+        ? [
+            "--route",
+            `/devtools=http://localhost:${process.env.OH_CDP_PORT}`,
+            "--route",
+            `/json=http://localhost:${process.env.OH_CDP_PORT}`,
+          ]
+        : []),
       "--default",
       `http://localhost:${config.vitePort}`,
     ],

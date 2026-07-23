@@ -33,16 +33,26 @@ const EXCLUDED_DIRS = [
   "target",
 ];
 
-// Build a `find` invocation that lists files relative to the workspace root.
+// Build a `find` invocation that lists the workspace tree relative to its root.
+//
+// Two passes: directories first (marked with a trailing "/" so the tree
+// builder can create them even when empty), then regular files. Without the
+// directory pass an empty folder is invisible — `find -type f` has nothing to
+// print for it — which made agent-created folders look like they never existed.
+// `sed` is used instead of `-printf` because the local runtime is macOS, whose
+// BSD `find` has no `-printf`.
 function buildListCommand(): string {
   const pruneExpr = EXCLUDED_DIRS.map((dir) => `-name '${dir}' -prune`).join(
     " -o ",
   );
-  return `find . \\( ${pruneExpr} \\) -o -type f -print 2>/dev/null | sort | head -n ${MAX_FILES}`;
+  const dirs = `find . \\( ${pruneExpr} \\) -o -type d -print | sed 's|$|/|'`;
+  const files = `find . \\( ${pruneExpr} \\) -o -type f -print`;
+  return `{ ${dirs}; ${files}; } 2>/dev/null | sort | head -n ${MAX_FILES}`;
 }
 
 function normalizePath(path: string): string {
-  // Strip a leading "./" so paths render cleanly in the UI.
+  // Strip a leading "./" so paths render cleanly in the UI. The workspace root
+  // itself ("./" after the directory pass) collapses to "" and is dropped.
   return path.startsWith("./") ? path.slice(2) : path;
 }
 
@@ -92,7 +102,8 @@ function useLocalWorkspaceFiles(enabled: boolean): WorkspaceFilesResult {
         .split(/\r?\n/)
         .map((line) => line.trim())
         .filter(Boolean)
-        .map(normalizePath);
+        .map(normalizePath)
+        .filter(Boolean);
 
       // Defensive: keep results unique and bounded.
       return Array.from(new Set(lines)).slice(0, MAX_FILES);

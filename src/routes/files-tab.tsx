@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
+import { ListTree } from "lucide-react";
+
+import { cn } from "#/utils/utils";
 
 import { NoFileSelectedMessage } from "#/components/features/files-tab/no-file-selected-message";
 import { I18nKey } from "#/i18n/declaration";
 import { useFilesTabStore } from "#/stores/files-tab-store";
 import { useWorkspaceFiles } from "#/hooks/query/use-workspace-files";
 import { useWorkspaceFileContent } from "#/hooks/query/use-workspace-file-content";
-import { useHasAttachedSource } from "#/hooks/use-has-attached-source";
-import { useHasGitCommits } from "#/hooks/query/use-has-git-commits";
 import { useAutoRefreshFilesOnEdit } from "#/hooks/use-auto-refresh-files-on-edit";
 import { useUnifiedGetGitChanges } from "#/hooks/query/use-unified-get-git-changes";
 import { useOptionalConversationId } from "#/hooks/use-conversation-id";
@@ -18,16 +19,12 @@ import {
   withWorkspaceCacheBuster,
 } from "#/stores/use-workspace-mutation-counter";
 import { sortFilesByPriority } from "#/utils/file-priority";
-import { FileQuickRow } from "#/components/features/files-tab/file-quick-row";
 import { FileTreeView } from "#/components/features/files-tab/file-tree-view";
 import { FileContentViewer } from "#/components/features/files-tab/file-content-viewer";
 import { SegmentedToggle } from "#/components/features/files-tab/segmented-toggle";
 import type { ViewMode } from "#/components/features/files-tab/view-mode";
 import RefreshIcon from "#/icons/u-refresh.svg?react";
 import LinkExternalIcon from "#/icons/link-external.svg?react";
-import { useUnifiedGitCommits } from "#/hooks/query/use-unified-git-commits";
-import GitChanges from "./changes-tab";
-import GitCommits from "./commits-tab";
 
 function FilesTab() {
   const { t } = useTranslation("openhands");
@@ -35,54 +32,28 @@ function FilesTab() {
   // Keep the list / content / diff caches fresh as the agent writes files.
   useAutoRefreshFilesOnEdit();
 
-  const { hasAttachedSource, isLoading: isAttachedSourceLoading } =
-    useHasAttachedSource();
-  // A workspace with zero commits has no diff base to compare against, so
-  // the diff view would just be empty / misleading. Only probe when we
-  // already believe the user attached a source — saves a workspace round
-  // trip on every plain (no-attachment) conversation.
-  const { hasCommits } = useHasGitCommits({ enabled: hasAttachedSource });
-
-  // Diff view defaults to ON when the user attached a source (repo or
-  // local workspace) *and* there's at least one commit, OFF otherwise
-  // (no attachment, or attachment with no commits yet).
-  //
-  // While the attachment / commit probes are still resolving we stay
-  // optimistic — most attached conversations live in a real repo, so
-  // defaulting to diff during the brief loading window avoids a
-  // "files → diff" flash on initial load. We only flip to files-view
-  // once `hasAttachedSource` *or* `hasCommits` definitively resolves
-  // false. The user's persisted choice always wins.
   const { conversationId } = useOptionalConversationId();
-  const {
-    state: persistedState,
-    setFilesTabDiffView,
-    setFilesTabContentViewMode,
-  } = useConversationLocalStorageState(conversationId ?? "");
+  const { state: persistedState, setFilesTabContentViewMode } =
+    useConversationLocalStorageState(conversationId ?? "");
 
-  const diffViewDefault =
-    (hasAttachedSource || isAttachedSourceLoading) && hasCommits !== false;
-  const diffViewEnabled = persistedState.filesTabDiffView ?? diffViewDefault;
   const contentViewMode = persistedState.filesTabContentViewMode;
 
-  // Commit history gets a third toggle segment, offered only when the
-  // agent server supports the commits API (older servers 404 → the toggle
-  // stays two-way and the tab looks exactly as it did before). The
-  // selection is session-local; the persisted diff/files preference is
-  // untouched so falling out of the commits view restores it.
-  const { isSuccess: commitsIsSuccess, isUnsupported: commitsUnsupported } =
-    useUnifiedGitCommits();
-  const showCommitsOption = commitsIsSuccess && !commitsUnsupported;
-  const [commitsViewSelected, setCommitsViewSelected] = useState(false);
-  let activeView: "on" | "off" | "commits" = diffViewEnabled ? "on" : "off";
-  if (commitsViewSelected && showCommitsOption) activeView = "commits";
+  // Vista fissa sui file: il selettore Diff/Commits e' stato rimosso, quindi
+  // non servono piu' le sonde su sorgente allegata e cronologia dei commit.
+  const activeView: "on" | "off" | "commits" = "off";
 
   // Collapsed by default — the quick-access pill row at the top is usually
   // enough; the user can expand the tree on demand.
-  const [isTreeVisible, setIsTreeVisible] = useState(false);
+  const [isTreeVisible, setIsTreeVisible] = useState(true);
 
   const filesQuery = useWorkspaceFiles();
   const paths = useMemo(() => filesQuery.data ?? [], [filesQuery.data]);
+  // L'elenco contiene anche le directory (marcate con "/" finale): servono
+  // all'albero, ma non ai chip di accesso rapido ne' all'anteprima.
+  const filePaths = useMemo(
+    () => paths.filter((p) => !p.endsWith("/")),
+    [paths],
+  );
 
   const storedSelectedPath = useFilesTabStore((s) => s.selectedPath);
   const selectedConversationId = useFilesTabStore(
@@ -123,10 +94,10 @@ function FilesTab() {
   // Auto-select the highest-priority file the first time we load the list,
   // so users see something useful immediately.
   useEffect(() => {
-    if (selectedPath || paths.length === 0) return;
-    const [first] = sortFilesByPriority(paths);
+    if (selectedPath || filePaths.length === 0) return;
+    const [first] = sortFilesByPriority(filePaths);
     if (first) setSelectedPath(first, conversationId);
-  }, [paths, selectedPath, conversationId, setSelectedPath]);
+  }, [filePaths, selectedPath, conversationId, setSelectedPath]);
 
   // Refresh button: covers the diff view (git changes) and the file viewer
   // (workspace listing + cached file contents). Lives in this toolbar — not
@@ -150,32 +121,31 @@ function FilesTab() {
       {/* Top toolbar: diff/files + rich/plain toggles (left-aligned) plus
           the refresh button on the right. */}
       <div className="flex items-center gap-3 px-3 py-1.5 border-b border-[var(--oh-border)]">
-        <SegmentedToggle<"on" | "off" | "commits">
-          ariaLabel={t(I18nKey.FILES$DIFF_VIEW)}
-          testId="files-tab-diff-toggle"
-          value={activeView}
-          options={[
-            { value: "on", label: t(I18nKey.FILES$DIFF_VIEW) },
-            ...(showCommitsOption
-              ? [
-                  {
-                    value: "commits" as const,
-                    label: t(I18nKey.DIFF_VIEWER$COMMITS),
-                  },
-                ]
-              : []),
-            { value: "off", label: t(I18nKey.COMMON$FILES) },
-          ]}
-          onChange={(value) => {
-            if (value === "commits") {
-              setCommitsViewSelected(true);
-            } else {
-              setCommitsViewSelected(false);
-              setFilesTabDiffView(value === "on");
-            }
-          }}
-        />
-
+        {activeView === "off" && (
+          <button
+            type="button"
+            onClick={() => setIsTreeVisible((prev) => !prev)}
+            data-testid="files-tab-tree-toggle"
+            aria-pressed={isTreeVisible}
+            aria-label={t(
+              isTreeVisible
+                ? I18nKey.FILES$HIDE_FILE_TREE
+                : I18nKey.FILES$SHOW_FILE_TREE,
+            )}
+            title={t(
+              isTreeVisible
+                ? I18nKey.FILES$HIDE_FILE_TREE
+                : I18nKey.FILES$SHOW_FILE_TREE,
+            )}
+            className={cn(
+              "shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-md cursor-pointer",
+              "text-[var(--oh-text-tertiary)] hover:bg-tertiary",
+              isTreeVisible && "bg-[var(--oh-surface-raised)]",
+            )}
+          >
+            <ListTree className="w-3 h-3" aria-hidden strokeWidth={2} />
+          </button>
+        )}
         {activeView === "off" && (
           <SegmentedToggle<ViewMode>
             ariaLabel={t(I18nKey.FILES$RICH)}
@@ -225,16 +195,6 @@ function FilesTab() {
         </div>
       </div>
 
-      {activeView === "on" && (
-        <div className="flex-1 min-h-0">
-          <GitChanges />
-        </div>
-      )}
-      {activeView === "commits" && (
-        <div className="flex-1 min-h-0">
-          <GitCommits />
-        </div>
-      )}
       {activeView === "off" && (
         <div className="flex flex-1 flex-col min-h-0">
           {filesQuery.isLoading ? (
@@ -243,13 +203,6 @@ function FilesTab() {
             </div>
           ) : (
             <>
-              <FileQuickRow
-                paths={paths}
-                selectedPath={selectedPath}
-                onSelectFile={handleSelectFile}
-                isTreeVisible={isTreeVisible}
-                onToggleTree={() => setIsTreeVisible((prev) => !prev)}
-              />
               <div className="flex h-full min-h-0 flex-1">
                 {isTreeVisible && (
                   <aside

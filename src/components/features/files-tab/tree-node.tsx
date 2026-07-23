@@ -5,6 +5,9 @@ import FolderIcon from "#/icons/folder.svg?react";
 import { FileTreeNode } from "#/utils/file-tree";
 import { cn } from "#/utils/utils";
 
+// Etichetta mostrata quando si apre una cartella senza contenuti.
+const EMPTY_FOLDER_LABEL = "cartella vuota";
+
 interface TreeNodeProps {
   node: FileTreeNode;
   depth: number;
@@ -60,6 +63,16 @@ export function TreeNode({
               />
             ))}
           </ul>
+        )}
+        {isOpen && node.children.length === 0 && (
+          <div
+            className="py-1 pr-2 text-xs italic text-[var(--oh-muted)]"
+            // allinea il testo ai figli che ci sarebbero
+            style={{ paddingLeft: `${indentPx + 16}px` }}
+            data-testid={`file-tree-dir-empty-${node.path}`}
+          >
+            {EMPTY_FOLDER_LABEL}
+          </div>
         )}
       </li>
     );

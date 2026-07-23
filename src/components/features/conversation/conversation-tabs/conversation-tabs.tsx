@@ -79,8 +79,8 @@ export function ConversationTabs({
 
   const { t, i18n } = useTranslation("openhands");
 
-  // `files` is intentionally the leftmost tab — it's the primary entry
-  // point for inspecting agent output (workspace files + git diff).
+  // Ordine locale: Files, (Planner), Browser, Terminale.
+  // `files` resta la prima tab, punto d'ingresso per l'output dell'agente.
   const tabs = [
     {
       tabValue: "files",
@@ -101,16 +101,6 @@ export function ConversationTabs({
       label: t(I18nKey.COMMON$PLANNER),
     },
     {
-      tabValue: "terminal",
-      isActive: isTabActive("terminal"),
-      icon: SquareChevronRight,
-      onClick: () => selectTab("terminal"),
-      tooltipContent: t(I18nKey.COMMON$TERMINAL),
-      tooltipAriaLabel: t(I18nKey.COMMON$TERMINAL),
-      label: t(I18nKey.COMMON$TERMINAL),
-      className: "pl-2",
-    },
-    {
       tabValue: "browser",
       isActive: isTabActive("browser"),
       icon: Globe,
@@ -118,6 +108,16 @@ export function ConversationTabs({
       tooltipContent: t(I18nKey.COMMON$BROWSER),
       tooltipAriaLabel: t(I18nKey.COMMON$BROWSER),
       label: t(I18nKey.COMMON$BROWSER),
+      className: "pl-2",
+    },
+    {
+      tabValue: "terminal",
+      isActive: isTabActive("terminal"),
+      icon: SquareChevronRight,
+      onClick: () => selectTab("terminal"),
+      tooltipContent: t(I18nKey.COMMON$TERMINAL),
+      tooltipAriaLabel: t(I18nKey.COMMON$TERMINAL),
+      label: t(I18nKey.COMMON$TERMINAL),
     },
   ];
 

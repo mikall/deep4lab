@@ -112,7 +112,8 @@ export const useConversationStore = create<ConversationStore>()(
       // a way users didn't expect — they want a clean, focused chat view
       // when they come back to the app and only want the panel back when
       // they themselves opened it during the current session.
-      isRightPanelShown: false,
+      // Personalizzazione locale: il pannello destro parte APERTO.
+      isRightPanelShown: true,
       selectedTab: "files" as ConversationTab,
       images: [],
       files: [],
@@ -125,7 +126,9 @@ export const useConversationStore = create<ConversationStore>()(
       shouldShownAgentLoading: false,
       submittedMessage: null,
       shouldHideSuggestions: false,
-      hasRightPanelToggled: false,
+      // Personalizzazione locale: parte a true, altrimenti un effetto in
+      // use-chat-input-logic richiude il pannello all'apertura della chat.
+      hasRightPanelToggled: true,
       planContent: null,
       conversationMode: getInitialConversationMode(),
       subConversationTaskId: null,

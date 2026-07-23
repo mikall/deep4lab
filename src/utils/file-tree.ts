@@ -40,7 +40,7 @@ function getOrCreateChild(
   childMap: Map<FileTreeNode, Map<string, FileTreeNode>>,
   segment: string,
   prefix: string,
-  isLast: boolean,
+  isDirectory: boolean,
 ): FileTreeNode {
   let map = childMap.get(parent);
   if (!map) {
@@ -49,8 +49,9 @@ function getOrCreateChild(
   }
   const existing = map.get(segment);
   if (existing) {
-    // Promote a leaf to a directory if we're about to descend into it.
-    if (!isLast && !existing.isDirectory) {
+    // Promote a leaf to a directory if we're about to descend into it, or if
+    // the listing explicitly told us this segment is a directory.
+    if (isDirectory && !existing.isDirectory) {
       existing.isDirectory = true;
     }
     return existing;
@@ -58,7 +59,7 @@ function getOrCreateChild(
   const node: FileTreeNode = {
     name: segment,
     path: prefix,
-    isDirectory: !isLast,
+    isDirectory,
     children: [],
   };
   parent.children.push(node);
@@ -80,6 +81,9 @@ export function buildFileTree(paths: string[]): FileTreeNode {
   const childMap = new Map<FileTreeNode, Map<string, FileTreeNode>>();
 
   for (const path of paths) {
+    // A trailing "/" marks an explicit directory entry from the listing, so
+    // empty folders get a node of their own instead of being invisible.
+    const isExplicitDirectory = path.endsWith("/");
     const segments = path.split("/").filter(Boolean);
     if (segments.length > 0) {
       let cursor: FileTreeNode = root;
@@ -88,7 +92,14 @@ export function buildFileTree(paths: string[]): FileTreeNode {
         const segment = segments[i];
         prefix = prefix ? `${prefix}/${segment}` : segment;
         const isLast = i === segments.length - 1;
-        cursor = getOrCreateChild(cursor, childMap, segment, prefix, isLast);
+        const isDirectory = !isLast || isExplicitDirectory;
+        cursor = getOrCreateChild(
+          cursor,
+          childMap,
+          segment,
+          prefix,
+          isDirectory,
+        );
       }
     }
   }

@@ -18,7 +18,6 @@ import { BackendSelector } from "#/components/features/backends/backend-selector
 import { BackendStatusDot } from "#/components/features/backends/backend-status-dot";
 import { CommandMenuTrigger } from "#/components/features/command-menu/command-menu-trigger";
 import { SidebarConversationList } from "./sidebar-conversation-list";
-import AutomationsIcon from "#/icons/automations.svg?react";
 import {
   SIDEBAR_COLLAPSE_TOGGLE_OVERLAY_CLASS,
   SIDEBAR_COLLAPSED_LOGO_WRAPPER_CLASS,
@@ -99,8 +98,14 @@ export function SidebarRailBody({
             <OpenHandsLogoButton
               logoWidth={SIDEBAR_LOGO_WIDTH}
               logoHeight={SIDEBAR_LOGO_HEIGHT}
+              compact={collapsed}
               logoClassName="max-w-none"
-              className={cn(SIDEBAR_ICON_SLOT_CLASS, "overflow-visible")}
+              // Lo slot icona ha larghezza fissa e centra il contenuto: va bene
+              // per la sigla compressa, taglierebbe il marchio esteso.
+              className={cn(
+                collapsed ? SIDEBAR_ICON_SLOT_CLASS : "flex items-center pl-1",
+                "overflow-visible",
+              )}
             />
           </div>
           {collapsed && showCollapseToggle ? (
@@ -197,13 +202,6 @@ export function SidebarRailBody({
               <path d="M12 13.5V8" />
             </svg>
           }
-        />
-        <SidebarNavLink
-          to="/automations"
-          label={t(I18nKey.SIDEBAR$AUTOMATIONS)}
-          testId="sidebar-automations-link"
-          collapsed={collapsed}
-          icon={<AutomationsIcon width={ICON_SIZE} height={ICON_SIZE} />}
         />
       </nav>
 

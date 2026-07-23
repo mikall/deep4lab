@@ -694,6 +694,15 @@ function getLocalServiceRoutes(config) {
     }
   }
 
+  // Vista browser incorporata: con OH_CDP_PORT impostata instradiamo il
+  // frontend DevTools di Chrome (HTTP + WebSocket) attraverso l'ingress, cosi'
+  // la UI lo raggiunge dalla propria origine e puo' mostrarlo in un iframe.
+  if (process.env.OH_CDP_PORT) {
+    const cdp = `http://localhost:${process.env.OH_CDP_PORT}`;
+    routes.push(["/devtools", cdp]);
+    routes.push(["/json", cdp]);
+  }
+
   return routes;
 }
 
