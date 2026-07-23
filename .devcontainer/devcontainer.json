@@ -20,9 +20,10 @@
     "8000": {
       "label": "DEEP4IT",
       "protocol": "http",
-      // Apre direttamente una scheda del browser: l'anteprima dentro l'editor
-      // sarebbe troppo stretta e nasconderebbe il pannello di destra.
-      "onAutoForward": "openBrowser"
+      // Notifica con pulsante invece di aprire da solo una scheda: l'apertura
+      // automatica parte senza un clic dell'utente e i browser la bloccano
+      // come popup. Con la notifica basta premere "Open in Browser".
+      "onAutoForward": "notify"
     }
   },
 

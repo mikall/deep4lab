@@ -15,12 +15,14 @@ Non serve installare nulla sul proprio computer: tutto gira su GitHub.
    scheda **Codespaces** → **Create codespace on main**.
 
 La prima creazione impiega qualche minuto: sta installando il browser dell'agente,
-le dipendenze e sta costruendo l'interfaccia. **Al termine DEEP4IT si apre da solo
-in una nuova scheda del browser**: se il browser blocca l'apertura automatica,
-consenti i popup per github.dev.
+le dipendenze e sta costruendo l'interfaccia.
 
-Se proprio non si aprisse, l'indirizzo viene stampato nel terminale a fine avvio
-ed e' sempre della forma `https://<nome-del-codespace>-8000.app.github.dev`.
+**Al termine compare in basso a destra una notifica**: *"Your application running
+on port 8000 is available"*. Premi il pulsante **Open in Browser** e DEEP4IT si
+apre in una scheda nuova. Tienila a tutto schermo.
+
+Se la notifica sparisce, l'indirizzo resta scritto nel terminale a fine avvio ed e'
+sempre della forma `https://<nome-del-codespace>-8000.app.github.dev`.
 
 ## Le volte successive
 
