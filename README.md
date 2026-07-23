@@ -1,3 +1,14 @@
+> **DEEP4IT — versione per il corso**
+>
+> Questo repository è un fork personalizzato di
+> [OpenHands Agent Canvas](https://github.com/OpenHands/agent-canvas) (licenza MIT),
+> adattato per le esercitazioni DEEP4IT: interfaccia ridotta all'essenziale,
+> esploratore del workspace navigabile e ambiente GitHub Codespaces pronto all'uso.
+>
+> Per iniziare, vedi **[CORSO.md](CORSO.md)**.
+>
+> Il merito del prodotto originale è degli autori di OpenHands.
+
 <a name="readme-top"></a>
 
 <div align="center">
