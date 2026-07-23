@@ -10,14 +10,19 @@
 
   // Costruzione dell'ambiente: una sola volta, alla creazione del codespace.
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  // Avvio dello stack: a ogni apertura del codespace.
-  "postAttachCommand": "bash .devcontainer/start.sh",
+  // Avvio dell'applicazione: a ogni accensione, PRIMA che l'editor si colleghi.
+  // Deve stare qui e non in postAttach: cosi' il servizio e' gia' in ascolto
+  // quando Codespaces decide quali porte inoltrare, e l'inoltro scatta da solo.
+  "postStartCommand": "bash .devcontainer/start.sh",
 
   "forwardPorts": [8000],
   "portsAttributes": {
     "8000": {
       "label": "DEEP4IT",
-      "onAutoForward": "openPreview"
+      "protocol": "http",
+      // Apre direttamente una scheda del browser: l'anteprima dentro l'editor
+      // sarebbe troppo stretta e nasconderebbe il pannello di destra.
+      "onAutoForward": "openBrowser"
     }
   },
 
