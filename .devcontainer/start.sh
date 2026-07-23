@@ -40,4 +40,18 @@ else
   echo "==> Nessuna GEMINI_API_KEY trovata: il modello va impostato dalle impostazioni dell'interfaccia."
 fi
 
-echo "==> Pronto. Apri la porta 8000 dalla scheda PORTS (o l'anteprima gia' aperta)."
+# Su Codespaces l'indirizzo pubblico e' ricavabile dalle variabili d'ambiente:
+# stamparlo evita di dover cercare la scheda PORTS.
+if [ -n "${CODESPACE_NAME:-}" ] && [ -n "${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-}" ]; then
+  echo ""
+  echo "=============================================================="
+  echo " DEEP4IT e' pronto. Apri questo indirizzo (cmd+clic):"
+  echo ""
+  echo "   https://$CODESPACE_NAME-$PORT.$GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN"
+  echo ""
+  echo " Usa una scheda del browser a tutto schermo: sotto i 1024 pixel"
+  echo " il pannello di destra non viene mostrato."
+  echo "=============================================================="
+else
+  echo "==> Pronto: http://localhost:$PORT/"
+fi
