@@ -14,6 +14,9 @@
   // Deve stare qui e non in postAttach: cosi' il servizio e' gia' in ascolto
   // quando Codespaces decide quali porte inoltrare, e l'inoltro scatta da solo.
   "postStartCommand": "bash .devcontainer/start.sh",
+  // Messaggio visibile all'utente: l'output di postStart finisce nel log di
+  // creazione, quindi l'indirizzo da aprire va ristampato in un terminale vero.
+  "postAttachCommand": "bash .devcontainer/benvenuto.sh",
 
   "forwardPorts": [8000],
   "portsAttributes": {
