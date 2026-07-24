@@ -41,6 +41,19 @@ cartella del progetto e nel pannello di destra trovi:
 Il pannello compare dopo il primo messaggio e richiede una finestra larga almeno
 1024 pixel: se non lo vedi, allarga la finestra del browser.
 
+## Dati di borsa (MCP Yahoo Finance)
+
+L'ambiente arriva con un **server MCP** gia' collegato: da' all'agente strumenti
+nativi per i dati di mercato (prezzo corrente, storici, dividendi, conto economico,
+cash flow, date di earning, notizie, raccomandazioni degli analisti), senza bisogno
+di una chiave API. Puoi chiedere direttamente, per esempio: *"qual e' il prezzo di
+AAPL?"* oppure *"confronta l'andamento a un anno di ENEL e ENI e fammi un grafico"*.
+
+E' l'occasione per vedere dal vivo cosa aggiunge un MCP: senza, l'agente
+scriverebbe uno script Python; con l'MCP collegato chiama strumenti dedicati.
+I dati Yahoo hanno lievi ritardi e non sono un feed professionale: vanno bene per
+esercitazione, non per operativita' reale.
+
 ## Attenzione ai consumi
 
 - **Codespaces**: la quota gratuita mensile e' di circa 60 ore su macchina a 2 core

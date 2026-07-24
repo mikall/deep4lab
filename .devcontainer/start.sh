@@ -26,11 +26,24 @@ if ! curl -sf -o /dev/null "http://localhost:$PORT/health" 2>/dev/null; then
   exit 1
 fi
 
+KEY_FILE="$HOME/.openhands/agent-canvas/api-key.txt"
+SESSION_KEY=$(cat "$KEY_FILE" 2>/dev/null || echo "")
+
+# MCP Yahoo Finance sempre collegato: da' all'agente strumenti nativi per i dati
+# di borsa (prezzi, storici, bilanci, notizie) senza chiave API. Serve al corso
+# per mostrare dal vivo cosa aggiunge un MCP. `uvx` lo esegue al volo.
+UVX="$(command -v uvx || echo "$HOME/.local/bin/uvx")"
+if [ -n "$SESSION_KEY" ]; then
+  curl -s -X PATCH "http://localhost:$PORT/api/settings" \
+    -H "X-Session-API-Key: $SESSION_KEY" \
+    -H "Content-Type: application/json" \
+    -d "{\"agent_settings_diff\":{\"mcp_config\":{\"yahoo-finance\":{\"command\":\"$UVX\",\"args\":[\"mcp-yahoo-finance\"]}}}}" \
+    > /dev/null && echo "==> MCP Yahoo Finance collegato"
+fi
+
 # Configurazione automatica del modello: la chiave arriva dal Codespaces secret,
 # cosi' chi segue il corso non deve incollarla nell'interfaccia.
-KEY_FILE="$HOME/.openhands/agent-canvas/api-key.txt"
-if [ -n "${GEMINI_API_KEY:-}" ] && [ -f "$KEY_FILE" ]; then
-  SESSION_KEY=$(cat "$KEY_FILE")
+if [ -n "${GEMINI_API_KEY:-}" ] && [ -n "$SESSION_KEY" ]; then
   curl -s -X PATCH "http://localhost:$PORT/api/settings" \
     -H "X-Session-API-Key: $SESSION_KEY" \
     -H "Content-Type: application/json" \

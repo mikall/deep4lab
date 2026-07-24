@@ -26,4 +26,7 @@ uvx --from openhands-agent-server==1.37.0 \
     --with openhands-tools==1.37.0 \
     python -c "import openhands.agent_server" || true
 
+echo "==> Pre-scaricamento dell'MCP Yahoo Finance (dati di borsa per l'agente)"
+uvx mcp-yahoo-finance --help > /dev/null 2>&1 || true
+
 echo "==> Ambiente pronto"
